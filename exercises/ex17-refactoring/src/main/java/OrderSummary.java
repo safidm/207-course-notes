@@ -58,37 +58,49 @@ public class OrderSummary {
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
     // TODO (Slide Statements, 13.6): these three declarations are a long way from
     //      the code that first uses them. Slide each one down to its first use.
-    double subtotal = 0.0;
-    int premiumCount = 0;
-    double discount = 0.0;
 
-    // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
-    //      accumulating the subtotal and counting premium items. Split it into
-    //      two loops, then consider Extract Method (13.2) on each one.
+
+    double subtotal = 0.0;
+    subtotal = getSubtotal(itemPrices, subtotal);
+
+    int premiumCount = 0;
+    premiumCount = getPremiumCount(itemPrices, premiumCount);
+
+    double discount = 0.0;
+    int discountable = 200;
+    double discountPercent = 0.10;
+    if (subtotal > discountable) {
+      discount = subtotal * discountPercent;
+    }
+    double taxPercent = 0.13;
+    double taxable = subtotal - discount;
+    double tax = taxable * taxPercent;
+    double total = taxable + tax;
+
+    return formattingReport(customer, itemNames, itemPrices, premiumCount, subtotal, discount, tax, total);
+  }
+
+  private static int getPremiumCount(double[] itemPrices, int premiumCount) {
     for (int i = 0; i < itemPrices.length; i++) {
-      subtotal += itemPrices[i];
       if (itemPrices[i] >= 100.0) {
         premiumCount++;
       }
     }
+    return premiumCount;
+  }
 
-    // TODO: replace the magic numbers below with named constants.
-    if (subtotal > 200.0) {
-      discount = subtotal * 0.10;
+  private static double getSubtotal(double[] itemPrices, double subtotal) {
+    for (int i = 0; i < itemPrices.length; i++) {
+      subtotal += itemPrices[i];
     }
-    double taxable = subtotal - discount;
-    double tax = taxable * 0.13;
-    double total = taxable + tax;
+    return subtotal;
+  }
 
-    // TODO (Extract Method, 13.2): everything from here down is one job —
-    //      formatting the report. Pull it out into its own well-named method
-    //      (and the per-item line into a second one).
+  private static String formattingReport(String customer, String[] itemNames, double[] itemPrices, int premiumCount, double subtotal, double discount, double tax, double total) {
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
-    for (int i = 0; i < itemNames.length; i++) {
-      report.append(String.format(Locale.US, "%s: $%.2f\n", itemNames[i], itemPrices[i]));
-    }
+    perItemFormatting(itemNames, itemPrices, report);
     report.append(String.format(Locale.US, "Items: %d\n", itemNames.length));
     report.append(String.format(Locale.US, "Premium items: %d\n", premiumCount));
     report.append(String.format(Locale.US, "Subtotal: $%.2f\n", subtotal));
@@ -96,5 +108,11 @@ public class OrderSummary {
     report.append(String.format(Locale.US, "Tax: $%.2f\n", tax));
     report.append(String.format(Locale.US, "Total: $%.2f", total));
     return report.toString();
+  }
+
+  private static void perItemFormatting(String[] itemNames, double[] itemPrices, StringBuilder report) {
+    for (int i = 0; i < itemNames.length; i++) {
+      report.append(String.format(Locale.US, "%s: $%.2f\n", itemNames[i], itemPrices[i]));
+    }
   }
 }
